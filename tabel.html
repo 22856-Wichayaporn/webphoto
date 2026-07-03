@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบบันทึกข้อมูลรูปแบบตาราง</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 40px;
+            background-color: #f4f7f6;
+        }
+        h2 { color: #333; }
+        .form-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            background-color: #2ecc71;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background-color: #27ae60; }
+        .btn-delete {
+            background-color: #e74c3c;
+        }
+        .btn-delete:hover { background-color: #c0392b; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #34495e;
+            color: white;
+        }
+        tr:hover { background-color: #f5f5f5; }
+    </style>
+</head>
+<body>
+
+    <h2>📊 ระบบจัดการข้อมูลตาราง</h2>
+
+    <!-- ฟอร์มเพิ่มข้อมูล -->
+    <div class="form-container">
+        <input type="text" id="inputName" placeholder="ชื่อ-นามสกุล">
+        <input type="text" id="inputPosition" placeholder="ตำแหน่ง">
+        <input type="number" id="inputAge" placeholder="อายุ">
+        <button onclick="addData()">➕ เพิ่มข้อมูล</button>
+    </div>
+
+    <!-- ตารางแสดงผล -->
+    <table id="dataTable">
+        <thead>
+            <tr>
+                <th>ชื่อ-นามสกุล</th>
+                <th>ตำแหน่ง</th>
+                <th>อายุ</th>
+                <th>จัดการ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- ข้อมูลจะถูกเพิ่มที่นี่ด้วย JavaScript -->
+        </tbody>
+    </table>
+
+    <script>
+        // โหลดข้อมูลจาก LocalStorage เมื่อเปิดหน้าเว็บ
+        document.addEventListener("DOMContentLoaded", loadData);
+
+        function addData() {
+            const name = document.getElementById("inputName").value;
+            const position = document.getElementById("inputPosition").value;
+            const age = document.getElementById("inputAge").value;
+
+            if (!name || !position || !age) {
+                alert("กรุณากรอกข้อมูลให้ครบถ้วน");
+                return;
+            }
+
+            const newData = { name, position, age };
+            let currentData = JSON.parse(localStorage.getItem("tableData")) || [];
+            currentData.push(newData);
+
+            localStorage.setItem("tableData", JSON.stringify(currentData));
+            
+            // ล้างค่าในช่องกรอก
+            document.getElementById("inputName").value = '';
+            document.getElementById("inputPosition").value = '';
+            document.getElementById("inputAge").value = '';
+
+            loadData();
+        }
+
+        function loadData() {
+            const tbody = document.querySelector("#dataTable tbody");
+            tbody.innerHTML = "";
+            
+            const currentData = JSON.parse(localStorage.getItem("tableData")) || [];
+
+            currentData.forEach((item, index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${item.name}</td>
+                    <td>${item.position}</td>
+                    <td>${item.age}</td>
+                    <td><button class="btn-delete" onclick="deleteData(${index})">❌ ลบ</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function deleteData(index) {
+            let currentData = JSON.parse(localStorage.getItem("tableData")) || [];
+            currentData.splice(index, 1);
+            localStorage.setItem("tableData", JSON.stringify(currentData));
+            loadData();
+        }
+    </script>
+
+</body>
+</html>
